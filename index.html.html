@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Juice Wala | Kothrud</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;}
+body{background:#f6f7fb;color:#222;padding-bottom:120px;}
+:root{
+  --primary:#16a34a;
+  --dark:#111827;
+  --white:#fff;
+  --gray:#6b7280;
+  --shadow:0 10px 30px rgba(0,0,0,0.08);
+}
+header{background:linear-gradient(135deg,#16a34a,#0f7a37);padding:18px;color:white;position:sticky;top:0;z-index:1000;box-shadow:var(--shadow);}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;}
+.logo h1{font-size:28px;font-weight:700;}
+.logo p{font-size:13px;margin-top:4px;opacity:0.95;}
+.delivery{background:rgba(255,255,255,0.18);padding:10px 14px;border-radius:14px;font-size:13px;font-weight:500;backdrop-filter:blur(10px);text-align:center;}
+.hero{margin:15px;padding:18px;background:white;border-radius:22px;box-shadow:var(--shadow);}
+.hero h2{font-size:24px;margin-bottom:8px;}
+.hero p{font-size:14px;color:var(--gray);line-height:1.7;}
+.location{margin-top:12px;font-weight:600;color:var(--primary);}
+.categories{display:flex;gap:10px;overflow-x:auto;padding:0 15px 15px;scrollbar-width:none;}
+.categories button{border:none;padding:10px 18px;border-radius:50px;background:white;font-weight:600;cursor:pointer;white-space:nowrap;box-shadow:var(--shadow);transition:0.3s;}
+.categories button.active,.categories button:hover{background:var(--primary);color:white;}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:15px;padding:15px;}
+.card{background:white;border-radius:20px;overflow:hidden;box-shadow:var(--shadow);transition:0.3s;}
+.card:hover{transform:translateY(-5px);}
+.card img{width:100%;height:170px;object-fit:cover;}
+.card-content{padding:12px;}
+.card h3{font-size:16px;margin-bottom:6px;}
+.price{font-size:18px;font-weight:700;color:var(--primary);margin-bottom:6px;}
+.desc{font-size:12px;color:var(--gray);margin-bottom:12px;min-height:35px;}
+.add-btn{width:100%;border:none;padding:11px;background:var(--primary);color:white;font-weight:600;border-radius:12px;cursor:pointer;transition:0.3s;}
+.add-btn:hover{background:#0d8b3d;}
+
+/* Floating buttons */
+.cart-float{position:fixed;bottom:20px;right:20px;width:68px;height:68px;background:var(--dark);border-radius:50%;display:flex;justify-content:center;align-items:center;font-size:28px;color:white;cursor:pointer;box-shadow:var(--shadow);z-index:999;}
+.cart-count{position:absolute;top:-4px;right:-2px;background:red;width:24px;height:24px;display:flex;justify-content:center;align-items:center;border-radius:50%;font-size:12px;font-weight:700;}
+.whatsapp-float{position:fixed;bottom:100px;right:20px;background:#25D366;color:white;padding:14px 18px;border-radius:50px;text-decoration:none;font-weight:600;box-shadow:var(--shadow);z-index:999;cursor:pointer;border:none;font-family:'Poppins',sans-serif;font-size:14px;}
+.track-float{position:fixed;bottom:165px;right:20px;background:#f59e0b;color:white;padding:14px 18px;border-radius:50px;text-decoration:none;font-weight:600;box-shadow:var(--shadow);z-index:999;cursor:pointer;border:none;font-family:'Poppins',sans-serif;font-size:14px;}
+
+/* Cart modal */
+.cart-modal{position:fixed;inset:0;background:rgba(0,0,0,0.5);display:none;justify-content:flex-end;z-index:9999;}
+.cart-box{background:white;width:100%;max-width:420px;height:100%;overflow-y:auto;padding:20px;animation:slideIn 0.3s ease;}
+@keyframes slideIn{from{transform:translateX(100%);}to{transform:translateX(0);}}
+.cart-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;}
+.close-cart{font-size:28px;cursor:pointer;}
+.cart-item{display:flex;gap:10px;background:#f9fafb;padding:10px;border-radius:14px;margin-bottom:15px;}
+.cart-item img{width:75px;height:75px;object-fit:cover;border-radius:12px;}
+.cart-info{flex:1;}
+.qty-controls{display:flex;align-items:center;gap:10px;margin-top:8px;}
+.qty-controls button{width:28px;height:28px;border:none;background:var(--primary);color:white;border-radius:8px;cursor:pointer;}
+.remove-btn{margin-top:8px;border:none;background:red;color:white;padding:6px 10px;border-radius:8px;cursor:pointer;font-size:12px;}
+.total{font-size:22px;font-weight:700;margin:20px 0;}
+.checkout-form{display:flex;flex-direction:column;gap:12px;}
+.checkout-form input,.checkout-form textarea{padding:14px;border:1px solid #ddd;border-radius:12px;font-size:14px;font-family:'Poppins',sans-serif;}
+.empty{text-align:center;padding:30px;color:var(--gray);}
+.success{background:#dcfce7;padding:14px;border-radius:12px;color:#166534;display:none;margin-bottom:15px;font-weight:600;}
+
+/* Order action buttons */
+.order-actions{display:flex;flex-direction:column;gap:10px;margin-top:5px;}
+.place-btn{padding:15px;border:none;background:var(--primary);color:white;font-size:16px;font-weight:700;border-radius:14px;cursor:pointer;font-family:'Poppins',sans-serif;}
+.whatsapp-btn{padding:14px;border:none;background:#25D366;color:white;font-size:15px;font-weight:700;border-radius:14px;cursor:pointer;font-family:'Poppins',sans-serif;}
+.gmail-btn{padding:14px;border:none;background:#EA4335;color:white;font-size:15px;font-weight:700;border-radius:14px;cursor:pointer;font-family:'Poppins',sans-serif;}
+.or-divider{text-align:center;color:var(--gray);font-size:13px;position:relative;}
+.or-divider::before,.or-divider::after{content:'';position:absolute;top:50%;width:42%;height:1px;background:#ddd;}
+.or-divider::before{left:0;}
+.or-divider::after{right:0;}
+
+/* Order Tracking Modal */
+.track-modal{position:fixed;inset:0;background:rgba(0,0,0,0.6);display:none;justify-content:center;align-items:flex-end;z-index:9999;}
+.track-box{background:white;width:100%;max-width:480px;border-radius:24px 24px 0 0;padding:24px;animation:slideUp 0.35s ease;max-height:85vh;overflow-y:auto;}
+@keyframes slideUp{from{transform:translateY(100%);}to{transform:translateY(0);}}
+.track-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;}
+.close-track{font-size:28px;cursor:pointer;}
+.track-id-input{display:flex;gap:10px;margin-bottom:20px;}
+.track-id-input input{flex:1;padding:13px;border:1.5px solid #ddd;border-radius:12px;font-size:14px;font-family:'Poppins',sans-serif;}
+.track-id-input button{padding:13px 18px;background:var(--primary);color:white;border:none;border-radius:12px;font-weight:700;cursor:pointer;font-family:'Poppins',sans-serif;}
+.order-card{background:#f9fafb;border-radius:16px;padding:16px;margin-bottom:16px;}
+.order-card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+.order-id{font-weight:700;font-size:14px;color:var(--dark);}
+.order-time{font-size:12px;color:var(--gray);}
+.order-status-badge{padding:5px 12px;border-radius:50px;font-size:12px;font-weight:700;}
+.status-placed{background:#fef9c3;color:#854d0e;}
+.status-confirmed{background:#dbeafe;color:#1e40af;}
+.status-preparing{background:#ffe4e6;color:#be123c;}
+.status-out{background:#fff7ed;color:#c2410c;}
+.status-delivered{background:#dcfce7;color:#166534;}
+
+/* Timeline */
+.timeline{margin-top:12px;}
+.tl-step{display:flex;gap:12px;margin-bottom:10px;align-items:flex-start;}
+.tl-dot{width:24px;height:24px;border-radius:50%;border:2px solid #ddd;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;margin-top:2px;}
+.tl-dot.done{background:var(--primary);border-color:var(--primary);color:white;}
+.tl-dot.active{background:#f59e0b;border-color:#f59e0b;color:white;animation:pulse 1.2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.5;}}
+.tl-text h4{font-size:14px;font-weight:600;}
+.tl-text p{font-size:12px;color:var(--gray);}
+.order-items-mini{margin-top:10px;font-size:13px;color:var(--gray);}
+.order-items-mini strong{color:var(--dark);}
+.no-orders{text-align:center;padding:30px;color:var(--gray);}
+.track-tabs{display:flex;gap:10px;margin-bottom:18px;}
+.track-tab{flex:1;padding:10px;border:2px solid #eee;border-radius:12px;background:white;cursor:pointer;font-weight:600;font-size:13px;font-family:'Poppins',sans-serif;transition:0.2s;}
+.track-tab.active{background:var(--primary);color:white;border-color:var(--primary);}
+
+footer{margin-top:30px;padding:20px;text-align:center;font-size:14px;color:var(--gray);}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="topbar">
+    <div class="logo">
+      <h1>Juice Wala</h1>
+      <p>Fresh Natural Juice Delivered To Your Door</p>
+    </div>
+    <div class="delivery">⚡ 30 Min Delivery<br>📍 Only In Kothrud</div>
+  </div>
+</header>
+
+<section class="hero">
+  <h2>Fresh Juice & Coconut Milk 🍹</h2>
+  <p>Freshly prepared juices, fruit chart, coconut milk and beverages delivered quickly across Kothrud. Order online and confirm directly on WhatsApp.</p>
+  <div class="location">📍 Pune, Kothrud</div>
+</section>
+
+<div class="categories">
+  <button class="active" onclick="filterProducts('All',this)">All</button>
+  <button onclick="filterProducts('Juice',this)">Juice</button>
+  <button onclick="filterProducts('coconut milk & more',this)">Coconut Milk</button>
+  <button onclick="filterProducts('fruit chart',this)">Fruit Chart</button>
+</div>
+
+<section class="products" id="productContainer"></section>
+
+<!-- Floating Buttons -->
+<div class="cart-float" onclick="openCart()">
+  🛒
+  <div class="cart-count" id="cartCount">0</div>
+</div>
+
+<button class="whatsapp-float" onclick="quickWhatsApp()">💬 WhatsApp</button>
+<button class="track-float" onclick="openTracking()">📦 Track Order</button>
+
+<!-- Cart Modal -->
+<div class="cart-modal" id="cartModal">
+  <div class="cart-box">
+    <div class="cart-header">
+      <h2>Your Cart 🛒</h2>
+      <div class="close-cart" onclick="closeCart()">×</div>
+    </div>
+    <div class="success" id="successMsg">
+      ✅ Order placed! Your Order ID: <strong id="displayOrderId"></strong><br>
+      Juice Wala will contact you shortly. Use Track Order to follow your order!
+    </div>
+    <div id="cartItems"></div>
+    <div class="total" id="grandTotal">Total: ₹0</div>
+
+    <div class="checkout-form" id="checkoutForm">
+      <input type="text" id="custName" placeholder="Your Name" required>
+      <input type="tel" id="custPhone" placeholder="Phone Number" required>
+      <textarea id="custAddress" rows="3" placeholder="Delivery Address" required></textarea>
+      <textarea id="custNote" rows="2" placeholder="Special Instructions (optional)"></textarea>
+
+      <div class="order-actions">
+        <button class="place-btn" onclick="placeOrder('form')">📦 Place Order (Get Order ID)</button>
+        <div class="or-divider">or order via</div>
+        <button class="whatsapp-btn" onclick="placeOrder('whatsapp')">💬 Order via WhatsApp</button>
+        <button class="gmail-btn" onclick="placeOrder('gmail')">📧 Order via Gmail</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Order Tracking Modal -->
+<div class="track-modal" id="trackModal">
+  <div class="track-box">
+    <div class="track-header">
+      <h2>📦 Track Order</h2>
+      <div class="close-track" onclick="closeTracking()">×</div>
+    </div>
+
+    <div class="track-tabs">
+      <button class="track-tab active" onclick="switchTrackTab('my', this)">My Orders</button>
+      <button class="track-tab" onclick="switchTrackTab('search', this)">Track by ID</button>
+    </div>
+
+    <div id="tabMyOrders">
+      <div id="myOrdersList"></div>
+    </div>
+
+    <div id="tabSearch" style="display:none;">
+      <div class="track-id-input">
+        <input type="text" id="trackIdInput" placeholder="Enter Order ID (e.g. JW-1234)">
+        <button onclick="searchOrder()">Track</button>
+      </div>
+      <div id="searchResult"></div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <p><strong>Juice Wala</strong></p>
+  <p>Fresh juices, coconut milk & beverages in Kothrud</p>
+  <p>📞 WhatsApp: 7498608089</p>
+  <p>📧 parasrut2005@gmail.com</p>
+</footer>
+
+<script>
+const PHONE = "917498608089";
+const EMAIL = "parasrut2005@gmail.com";
+const FORMSPREE_URL = "https://formspree.io/f/xpqnwjle";
+
+const products = [
+  {id:1,name:"Apple Juice",price:45,category:"Juice",image:"https://i.postimg.cc/1zvJQCVV/1778951131687.png",desc:"Fresh premium apple juice"},
+  {id:2,name:"Watermelon Juice",price:40,category:"Juice",image:"https://i.postimg.cc/FHt6WB3B/1778951639021.png",desc:"Refreshing watermelon juice"},
+  {id:3,name:"Mango Juice",price:55,category:"Juice",image:"https://i.postimg.cc/3NNwqR5x/1778951718540.png",desc:"Sweet mango delight"},
+  {id:4,name:"Grapes Juice",price:50,category:"Juice",image:"https://i.postimg.cc/Bv2N8SzX/1778952070694.png",desc:"Natural grapes juice"},
+  {id:5,name:"Black Grapes Juice",price:60,category:"Juice",image:"https://i.postimg.cc/65s3cBbW/1778951840825.png",desc:"Rich black grapes juice"},
+  {id:6,name:"Muskmelon Juice",price:50,category:"Juice",image:"https://i.postimg.cc/Jn13GbJX/1778952116275.png",desc:"Cool muskmelon refreshment"},
+  {id:7,name:"Coconut Milk",price:30,category:"coconut milk & more",image:"https://i.postimg.cc/Pfpdp04X/1778953131815.png",desc:"Creamy coconut milk"},
+  {id:8,name:"Chocolate Coconut Milk",price:70,category:"coconut milk & more",image:"https://i.postimg.cc/gjxZq2NV/1778953461880.png",desc:"Chocolate coconut punch"},
+  {id:9,name:"Lichi Juice",price:65,category:"Juice",image:"https://i.postimg.cc/SRYnssZc/1778952164782.png",desc:"Sweet lichi refreshment"},
+  {id:10,name:"Fruit Chart Special",price:90,category:"fruit chart",image:"https://images.unsplash.com/photo-1619566636858-adf3ef46400b?q=80&w=800&auto=format&fit=crop",desc:"Mixed fresh fruit chart"},
+  {id:11,name:"Dry Fruit Coconut Milk",price:85,category:"coconut milk & more",image:"https://images.unsplash.com/photo-1604908176997-431f0d95f4d9?q=80&w=800&auto=format&fit=crop",desc:"Rich dry fruit coconut milk"},
+  {id:12,name:"Cold Coffee",price:70,category:"coconut milk & more",image:"https://images.unsplash.com/photo-1517701604599-bb29b565090c?q=80&w=800&auto=format&fit=crop",desc:"Chilled creamy cold coffee"}
+];
+
+let cart = [];
+let orders = [];
+
+/* ───── Persistent Storage (Artifact API) ───── */
+async function loadStorage(){
+  try {
+    const c = await window.storage.get("juiceCart");
+    if(c) cart = JSON.parse(c.value);
+  } catch(e){ cart = []; }
+  try {
+    const o = await window.storage.get("juiceOrders");
+    if(o) orders = JSON.parse(o.value);
+  } catch(e){ orders = []; }
+  renderCart();
+}
+
+async function saveCart(){
+  try { await window.storage.set("juiceCart", JSON.stringify(cart)); } catch(e){}
+}
+
+async function saveOrders(){
+  try { await window.storage.set("juiceOrders", JSON.stringify(orders)); } catch(e){}
+}
+
+/* ───── Product Display ───── */
+const productContainer = document.getElementById("productContainer");
+
+function displayProducts(items){
+  productContainer.innerHTML = "";
+  items.forEach(p => {
+    productContainer.innerHTML += `
+      <div class="card">
+        <img src="${p.image}" alt="${p.name}" loading="lazy">
+        <div class="card-content">
+          <h3>${p.name}</h3>
+          <div class="price">₹${p.price}</div>
+          <div class="desc">${p.desc}</div>
+          <button class="add-btn" onclick="addToCart(${p.id})">Add to Cart</button>
+        </div>
+      </div>`;
+  });
+}
+
+displayProducts(products);
+
+function filterProducts(cat, btn){
+  document.querySelectorAll(".categories button").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+  displayProducts(cat==="All" ? products : products.filter(p=>p.category===cat));
+}
+
+/* ───── Cart ───── */
+async function addToCart(id){
+  const product = products.find(p=>p.id===id);
+  const existing = cart.find(i=>i.id===id);
+  if(existing) existing.qty++;
+  else cart.push({...product, qty:1});
+  await saveCart(); renderCart();
+}
+
+function saveCart(){ localStorage.setItem("juiceCart", JSON.stringify(cart)); }
+
+function renderCart(){
+  const cartItems = document.getElementById("cartItems");
+  const cartCount = document.getElementById("cartCount");
+  const grandTotal = document.getElementById("grandTotal");
+  cartItems.innerHTML = "";
+  let total=0, count=0;
+
+  if(cart.length===0){
+    cartItems.innerHTML = `<div class="empty">Your cart is empty 🧃</div>`;
+  }
+
+  cart.forEach(item=>{
+    const subtotal = item.price * item.qty;
+    total += subtotal; count += item.qty;
+    cartItems.innerHTML += `
+      <div class="cart-item">
+        <img src="${item.image}" alt="${item.name}">
+        <div class="cart-info">
+          <h4>${item.name}</h4>
+          <p>₹${item.price}</p>
+          <div class="qty-controls">
+            <button onclick="changeQty(${item.id},-1)">-</button>
+            <span>${item.qty}</span>
+            <button onclick="changeQty(${item.id},1)">+</button>
+          </div>
+          <p><strong>Subtotal:</strong> ₹${subtotal}</p>
+          <button class="remove-btn" onclick="removeItem(${item.id})">Remove</button>
+        </div>
+      </div>`;
+  });
+
+  cartCount.innerText = count;
+  grandTotal.innerText = `Total: ₹${total}`;
+}
+
+async function changeQty(id, change){
+  const item = cart.find(i=>i.id===id);
+  if(!item) return;
+  item.qty += change;
+  if(item.qty<=0) cart = cart.filter(i=>i.id!==id);
+  await saveCart(); renderCart();
+}
+
+async function removeItem(id){
+  cart = cart.filter(i=>i.id!==id);
+  await saveCart(); renderCart();
+}
+
+function openCart(){ document.getElementById("cartModal").style.display="flex"; renderCart(); }
+function closeCart(){ document.getElementById("cartModal").style.display="none"; }
+
+/* ───── Order Summary Builders ───── */
+function getCartTotal(){
+  return cart.reduce((s,i)=>s + i.price*i.qty, 0);
+}
+
+function buildOrderText(name, phone, address, note, orderId){
+  let text = `🍹 *JUICE WALA ORDER*\n`;
+  text += `🆔 Order ID: *${orderId}*\n`;
+  text += `👤 Name: ${name}\n`;
+  text += `📞 Phone: ${phone}\n`;
+  text += `📍 Address: ${address}\n`;
+  if(note) text += `📝 Note: ${note}\n`;
+  text += `\n*Items Ordered:*\n`;
+  cart.forEach(item=>{
+    text += `• ${item.name} x${item.qty} = ₹${item.price*item.qty}\n`;
+  });
+  text += `\n💰 *Total: ₹${getCartTotal()}*`;
+  return text;
+}
+
+function validateForm(){
+  const name    = document.getElementById("custName").value.trim();
+  const phone   = document.getElementById("custPhone").value.trim();
+  const address = document.getElementById("custAddress").value.trim();
+  if(!name){ alert("Please enter your name"); return null; }
+  if(!phone){ alert("Please enter your phone number"); return null; }
+  if(!address){ alert("Please enter delivery address"); return null; }
+  if(cart.length===0){ alert("Your cart is empty!"); return null; }
+  return { name, phone, address, note: document.getElementById("custNote").value.trim() };
+}
+
+function generateOrderId(){
+  return "JW-" + Math.floor(1000 + Math.random()*9000);
+}
+
+async function saveOrder(orderId, name, phone, address, note, method){
+  const order = {
+    id: orderId,
+    name, phone, address, note,
+    method,
+    items: cart.map(i=>({...i})),
+    total: getCartTotal(),
+    time: Date.now(),
+    status: "placed"
+  };
+  orders.push(order);
+  await saveOrders();
+  return order;
+}
+
+/* ───── Place Order ───── */
+async function placeOrder(method){
+  const fields = validateForm();
+  if(!fields) return;
+  const { name, phone, address, note } = fields;
+  const orderId = generateOrderId();
+
+  // Snapshot cart BEFORE any async calls clear it
+  const cartSnapshot = cart.map(i=>({...i}));
+  const cartTotal = getCartTotal();
+
+  await saveOrder(orderId, name, phone, address, note, method);
+
+  if(method === "whatsapp"){
+    const text = buildOrderText(name, phone, address, note, orderId);
+    const url = `https://wa.me/${PHONE}?text=${encodeURIComponent(text)}`;
+    window.open(url, "_blank");
+    sendToFormspree(orderId, name, phone, address, note, "WhatsApp", cartSnapshot, cartTotal);
+    await showSuccess(orderId);
+
+  } else if(method === "gmail"){
+    const subject = `New Juice Wala Order - ${orderId}`;
+    let body = `Order ID: ${orderId}\nName: ${name}\nPhone: ${phone}\nAddress: ${address}\n`;
+    if(note) body += `Note: ${note}\n`;
+    body += `\nItems Ordered:\n`;
+    cartSnapshot.forEach(item=>{ body += `- ${item.name} x${item.qty} = Rs.${item.price*item.qty}\n`; });
+    body += `\nTotal: Rs.${cartTotal}`;
+    const url = `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    window.location.href = url;
+    await showSuccess(orderId);
+
+  } else {
+    // Check Formspree is configured
+    if(FORMSPREE_URL.includes("YOUR_FORM_ID")){
+      alert("⚠️ Formspree is not configured yet.\n\n1. Go to formspree.io\n2. Create a form\n3. Replace YOUR_FORM_ID in the code with your actual form ID.");
+      return;
+    }
+    const btn = document.querySelector(".place-btn");
+    btn.disabled = true;
+    btn.innerText = "Sending...";
+    const { ok, error } = await sendToFormspree(orderId, name, phone, address, note, "Online Form", cartSnapshot, cartTotal);
+    btn.disabled = false;
+    btn.innerText = "📦 Place Order (Get Order ID)";
+    if(ok){
+      await showSuccess(orderId);
+    } else {
+      alert("⚠️ Order could not be sent to Formspree.\n\nReason: " + error + "\n\nPlease use WhatsApp or Gmail to place your order.");
+    }
+  }
+}
+
+/* ───── Formspree Submission ───── */
+async function sendToFormspree(orderId, name, phone, address, note, method, cartSnapshot, cartTotal){
+  const itemsText = cartSnapshot.map(i => `${i.name} x${i.qty} = Rs.${i.price * i.qty}`).join(" | ");
+
+  const payload = {
+    _subject: `New Juice Wala Order - ${orderId}`,
+    order_id: orderId,
+    customer_name: name,
+    phone: phone,
+    address: address,
+    special_note: note || "None",
+    items: itemsText,
+    total: `Rs.${cartTotal}`,
+    order_method: method,
+    order_time: new Date().toLocaleString("en-IN")
+  };
+
+  try {
+    const res = await fetch(FORMSPREE_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json().catch(()=>({}));
+    if(res.ok) return { ok: true };
+    return { ok: false, error: data.error || `Server returned ${res.status}` };
+  } catch(e) {
+    return { ok: false, error: e.message || "Network error" };
+  }
+}
+
+async function showSuccess(orderId){
+  document.getElementById("displayOrderId").innerText = orderId;
+  document.getElementById("successMsg").style.display = "block";
+  document.getElementById("checkoutForm").style.opacity = "0.4";
+  document.getElementById("checkoutForm").style.pointerEvents = "none";
+  cart = [];
+  await saveCart();
+  renderCart();
+  setTimeout(()=>{
+    document.getElementById("successMsg").style.display = "none";
+    document.getElementById("checkoutForm").style.opacity = "1";
+    document.getElementById("checkoutForm").style.pointerEvents = "auto";
+    document.getElementById("custName").value = "";
+    document.getElementById("custPhone").value = "";
+    document.getElementById("custAddress").value = "";
+    document.getElementById("custNote").value = "";
+  }, 6000);
+}
+
+/* ───── Quick WhatsApp (no order) ───── */
+function quickWhatsApp(){
+  if(cart.length > 0){
+    const text = `Hi Juice Wala! I'd like to place an order:\n` +
+      cart.map(i=>`• ${i.name} x${i.qty} = ₹${i.price*i.qty}`).join("\n") +
+      `\n\nTotal: ₹${getCartTotal()}`;
+    window.open(`https://wa.me/${PHONE}?text=${encodeURIComponent(text)}`, "_blank");
+  } else {
+    window.open(`https://wa.me/${PHONE}?text=${encodeURIComponent("Hi! I'd like to order from Juice Wala 🍹")}`, "_blank");
+  }
+}
+
+/* ───── Order Tracking ───── */
+const STATUSES = [
+  { key:"placed",     label:"Order Placed",     desc:"Your order has been received",           icon:"📋" },
+  { key:"confirmed",  label:"Order Confirmed",   desc:"Juice Wala confirmed your order",        icon:"✅" },
+  { key:"preparing",  label:"Preparing",         desc:"Your juice is being freshly prepared",   icon:"🍹" },
+  { key:"out",        label:"Out for Delivery",  desc:"On the way to your location",            icon:"🛵" },
+  { key:"delivered",  label:"Delivered",         desc:"Enjoy your fresh juice!",                icon:"🎉" }
+];
+
+function getStatusIndex(status){
+  return STATUSES.findIndex(s=>s.key===status);
+}
+
+function getStatusBadgeClass(status){
+  const map = { placed:"status-placed", confirmed:"status-confirmed", preparing:"status-preparing", out:"status-out", delivered:"status-delivered" };
+  return map[status] || "status-placed";
+}
+
+function getSimulatedStatus(order){
+  // Simulate status progression based on time elapsed (for demo purposes)
+  const elapsed = (Date.now() - order.time) / 1000 / 60; // minutes
+  if(elapsed < 1)    return "placed";
+  if(elapsed < 3)    return "confirmed";
+  if(elapsed < 10)   return "preparing";
+  if(elapsed < 25)   return "out";
+  return "delivered";
+}
+
+function renderOrderCard(order, container){
+  const simStatus = getSimulatedStatus(order);
+  const statusIndex = getStatusIndex(simStatus);
+  const timeStr = new Date(order.time).toLocaleString("en-IN",{hour:"2-digit",minute:"2-digit",day:"numeric",month:"short"});
+
+  let timelineHtml = STATUSES.map((s,i)=>{
+    let dotClass = i < statusIndex ? "done" : (i===statusIndex ? "active" : "");
+    return `<div class="tl-step">
+      <div class="tl-dot ${dotClass}">${dotClass==="done"?"✓":STATUSES[i].icon}</div>
+      <div class="tl-text">
+        <h4>${s.label}</h4>
+        <p>${s.desc}</p>
+      </div>
+    </div>`;
+  }).join("");
+
+  const itemsList = order.items.map(i=>`${i.name} x${i.qty}`).join(", ");
+
+  container.innerHTML += `
+    <div class="order-card">
+      <div class="order-card-header">
+        <div>
+          <div class="order-id">🆔 ${order.id}</div>
+          <div class="order-time">🕐 ${timeStr}</div>
+        </div>
+        <span class="order-status-badge ${getStatusBadgeClass(simStatus)}">${STATUSES[statusIndex].label}</span>
+      </div>
+      <div class="order-items-mini"><strong>Items:</strong> ${itemsList}</div>
+      <div class="order-items-mini"><strong>Total:</strong> ₹${order.total} · <strong>Via:</strong> ${order.method}</div>
+      <div class="timeline" style="margin-top:14px;">${timelineHtml}</div>
+    </div>`;
+}
+
+function openTracking(){
+  document.getElementById("trackModal").style.display = "flex";
+  renderMyOrders();
+}
+function closeTracking(){ document.getElementById("trackModal").style.display = "none"; }
+
+function switchTrackTab(tab, btn){
+  document.querySelectorAll(".track-tab").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+  document.getElementById("tabMyOrders").style.display = tab==="my"?"block":"none";
+  document.getElementById("tabSearch").style.display   = tab==="search"?"block":"none";
+  if(tab==="my") renderMyOrders();
+}
+
+function renderMyOrders(){
+  const container = document.getElementById("myOrdersList");
+  container.innerHTML = "";
+  if(orders.length===0){
+    container.innerHTML = `<div class="no-orders">😕 No orders found.<br>Place an order to track it here!</div>`;
+    return;
+  }
+  // Show most recent first
+  [...orders].reverse().forEach(o => renderOrderCard(o, container));
+}
+
+function searchOrder(){
+  const input = document.getElementById("trackIdInput").value.trim().toUpperCase();
+  const container = document.getElementById("searchResult");
+  container.innerHTML = "";
+  if(!input){ alert("Please enter an Order ID"); return; }
+  const order = orders.find(o=>o.id === input);
+  if(!order){
+    container.innerHTML = `<div class="no-orders">❌ Order <strong>${input}</strong> not found.<br>Orders are stored on this device only.</div>`;
+    return;
+  }
+  renderOrderCard(order, container);
+}
+
+loadStorage();
+</script>
+</body>
+</html>
